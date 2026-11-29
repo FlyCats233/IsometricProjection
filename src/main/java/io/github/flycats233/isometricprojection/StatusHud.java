@@ -23,7 +23,7 @@ public final class StatusHud {
         }
         Minecraft mc = Minecraft.getInstance();
         Panel panel = layout(mc);
-        if (dragging >= 0) updateSlider(panel, mc);
+        if (dragging == ROTATION) updateSlider(panel, mc);
         int hovered = panel.hovered(mc);
         GuiGraphics gui = event.getGuiGraphics();
         boolean showStates = ClientConfig.SHOW_HUD.get();
@@ -77,6 +77,7 @@ public final class StatusHud {
 
     public static void mouseButton(InputEvent.MouseButton.Pre event) {
         if (event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT && event.getAction() == GLFW.GLFW_RELEASE) {
+            updateZoomDrag();
             dragging = -1;
         }
         if (event.getAction() != GLFW.GLFW_PRESS || !visible()
@@ -115,6 +116,16 @@ public final class StatusHud {
     }
 
     static boolean draggingRotation() { return dragging == ROTATION && visible(); }
+
+    static void updateZoomDrag() {
+        if (dragging != ZOOM) return;
+        if (!visible()) {
+            dragging = -1;
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        updateSlider(layout(mc), mc);
+    }
 
     private static Component action(int row) {
         return Component.translatable(row == ROTATION ? "hud.isometricprojection.align" : "hud.isometricprojection.reset_zoom");

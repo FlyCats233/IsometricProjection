@@ -29,6 +29,12 @@ public final class SmoothZoom {
         updateTarget(now);
     }
 
+    public void setImmediately(double value) {
+        if (covered) return;
+        start = target = manualTarget = Math.clamp(value, minimum, maximum);
+        moving = false;
+    }
+
     public void setCovered(boolean covered, long now) {
         this.covered = covered;
         updateTarget(now);

@@ -70,6 +70,7 @@ public final class CameraController {
         long now = System.nanoTime();
         viewProgress = VIEW.sample(now);
         yaw = (float) ROTATION.sample(now);
+        StatusHud.updateZoomDrag();
         span = (float) ZOOM.sample(now);
     }
     public static float span() { return span; }
@@ -170,14 +171,12 @@ public final class CameraController {
     }
 
     static double zoomFraction() { return (64 - span) / 56; }
-    static void slideZoom(double fraction) { setZoom(64 - 56 * fraction); }
-    static void resetZoom() { setZoom(ClientConfig.DEFAULT_SPAN.get()); }
+    static void slideZoom(double fraction) { ZOOM.setImmediately(64 - 56 * fraction); }
+    static void resetZoom() {
+        ZOOM.adjust(ClientConfig.DEFAULT_SPAN.get() - ZOOM.manualTarget(), System.nanoTime());
+    }
     static void scrollZoom(double amount) {
         ZOOM.adjust(-amount * ClientConfig.ZOOM_STEP.get(), System.nanoTime());
-    }
-
-    private static void setZoom(double target) {
-        ZOOM.adjust(target - ZOOM.manualTarget(), System.nanoTime());
     }
 
     static void toggleAutoZoom() {
